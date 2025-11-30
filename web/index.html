@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Plante Connectée - Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 Plante Connectée</h1>
+            <p class="subtitle">Surveillance d'humidité en temps réel</p>
+        </header>
+
+        <!-- Section Statut Principal -->
+        <div class="status-card">
+            <div class="humidity-display">
+                <div class="humidity-gauge" id="humidityGauge">
+                    <div class="gauge-fill" id="gaugeFill"></div>
+                    <div class="gauge-text">
+                        <span class="humidity-value" id="humidityValue">--</span>
+                        <span class="humidity-unit">%</span>
+                    </div>
+                </div>
+                <div class="led-indicators">
+                    <div class="led led-green" id="ledGreen"></div>
+                    <div class="led led-red" id="ledRed"></div>
+                </div>
+            </div>
+            
+            <div class="status-info">
+                <div class="info-item">
+                    <span class="label">État:</span>
+                    <span class="value" id="statusText">En attente...</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Dernière mise à jour:</span>
+                    <span class="value" id="lastUpdate">Jamais</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Mesures enregistrées:</span>
+                    <span class="value" id="totalMeasures">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Seuil -->
+        <div class="threshold-card">
+            <h2>⚙️ Configuration du seuil</h2>
+            <div class="threshold-control">
+                <input type="range" id="thresholdSlider" min="0" max="100" value="35" class="slider">
+                <div class="threshold-display">
+                    <span>Seuil d'alerte: </span>
+                    <span class="threshold-value" id="thresholdValue">35</span>%
+                </div>
+                <button id="updateThresholdBtn" class="btn btn-primary">Mettre à jour le seuil</button>
+            </div>
+            <p class="help-text">⚠️ Une alerte sera déclenchée si l'humidité descend en dessous de ce seuil</p>
+        </div>
+
+        <!-- Section Graphique -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h2>📊 Historique (dernières 50 mesures)</h2>
+                <button id="clearHistoryBtn" class="btn btn-secondary">Effacer l'historique</button>
+            </div>
+            <canvas id="humidityChart"></canvas>
+        </div>
+
+        <!-- Section Instructions ESP32 -->
+        <div class="info-card">
+            <h2>🔧 Configuration ESP32</h2>
+            <p>Pour envoyer les données depuis votre ESP32, utilisez ce code :</p>
+            <pre><code>// Ajoutez cette fonction dans votre code ESP32
+void sendMeasure(int percent, int rawValue) {
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    http.begin("http://VOTRE_IP:8000/api/measure");
+    http.addHeader("Content-Type", "application/json");
+    
+    String payload = "{\"percent\":" + String(percent) + 
+                     ",\"raw_value\":" + String(rawValue) + "}";
+    
+    int httpCode = http.POST(payload);
+    Serial.println("HTTP Code: " + String(httpCode));
+    http.end();
+  }
+}
+
+// Dans loop(), après le calcul de percent :
+sendMeasure(percent, val);</code></pre>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
